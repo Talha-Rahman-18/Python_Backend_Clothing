@@ -1,12 +1,16 @@
 from datetime import datetime, timezone
 import math
+from bson import ObjectId
+from fastapi import HTTPException
+from pymongo import ReturnDocument
 
 from app.db import db
 from app.schemas.product_schema import (
     ProductCreate,
     ProductResponse,
     ProductListQuery,
-    ProductListResponse
+    ProductListResponse,
+    ProductUpdate
 )
 
 
@@ -34,6 +38,19 @@ async def get_all_products_controller(
 ) -> ProductListResponse:
     # 1. Build the MongoDB filter
     filters = {}
+
+    if query.category:
+        filters["category"] = query.category
+
+    if query.subCategory:
+        filters["subCategory"] = query.subCategory
+
+    if query.gender:
+        filters["gender"] = query.gender
+
+    if query.color:
+        filters["color"] = query.color
+
 
     if query.min_price is not None or query.max_price is not None:
         filters["price"] = {}
@@ -77,5 +94,126 @@ async def get_all_products_controller(
         total_pages=total_pages,
     )
 
+# get by id
+
+async def get_product_by_id_controller(product_id: str):
+
+    if not ObjectId.is_valid(product_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid product ID"
+        )
+
+    product = await db.products.find_one({
+        "_id": ObjectId(product_id)
+    })
+
+    if not product:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    product["id"] = str(product.pop("_id"))
+
+    return ProductResponse(**product)
+
+# update product 
+
+async def update_product_controller(
+    product_id: str,
+    product: ProductUpdate
+):
+    if not ObjectId.is_valid(product_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid product ID"
+        )
+
+    update_data = product.model_dump(
+        exclude_unset=True,
+        exclude_none=True
+    )
+
+    if not update_data:
+        raise HTTPException(
+            status_code=400,
+            detail="No update data provided"
+        )
+
+    updated_product = await db.products.find_one_and_update(
+        {"_id": ObjectId(product_id)},
+        {"$set": update_data},
+        return_document=ReturnDocument.AFTER
+    )
+
+    if not updated_product:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    updated_product["id"] = str(updated_product.pop("_id"))
+
+    return ProductResponse(**updated_product)
+
+# delete product 
+
+async def delete_product_controller(product_id: str):
 
 
+    if not ObjectId.is_valid(product_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid product ID"
+        )
+
+    result = await db.products.delete_one({
+        "_id": ObjectId(product_id)
+    })
+
+    if result.deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    return {
+        "message": "Product deleted successfully"
+    }
+
+# toogle publish product 
+
+async def toggle_product_publish_controller(product_id: str):
+
+    if not ObjectId.is_valid(product_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid product ID"
+        )
+
+    updated_product = await db.products.find_one_and_update(
+        {"_id": ObjectId(product_id)},
+        [
+            {
+                "$set": {
+                    "isPublished": {
+                        "$not": [
+                            {"$ifNull": ["$isPublished", False]}
+                        ]
+                    }
+                }
+            }
+        ],
+        return_document=ReturnDocument.AFTER
+    )
+
+    if not updated_product:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    updated_product["id"] = str(updated_product.pop("_id"))
+
+    return ProductResponse(**updated_product)

@@ -72,7 +72,7 @@ class ProductResponse(BaseModel):
     category: str
     subCategory: str
     gender: ProductGender | None
-    isPublished: bool
+    isPublished: bool = False
 
     createdAt: datetime
     updatedAt: datetime
@@ -81,6 +81,11 @@ class ProductResponse(BaseModel):
 class ProductListQuery(BaseModel):
     page: int = Field(default=1, ge=1)
     limit: int = Field(default=10, ge=1, le=100)
+
+    category: str | None = None
+    subCategory: str | None = Field(default=None, alias="subCategory")
+    gender: str | None = None
+    color: str | None = None
 
     min_price: float | None = Field(default=None, ge=0)
     max_price: float | None = Field(default=None, ge=0)
