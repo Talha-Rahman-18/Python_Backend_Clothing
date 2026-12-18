@@ -12,7 +12,7 @@ from app.routes.user_route import router as user_router
 from app.routes.auth_route import router as auth_router
 from app.routes.cart_route import router as cart_router
 from app.routes.order_route import router as order_router
-
+from app.agent.route import router as agent_router
 
 from app.models.user_model import create_indexes
 
@@ -81,3 +81,4 @@ app.include_router(user_router, prefix=settings.API_PREFIX)
 app.include_router(auth_router,prefix=settings.API_PREFIX)
 app.include_router(cart_router,prefix=settings.API_PREFIX)
 app.include_router(order_router,prefix=settings.API_PREFIX)
+app.include_router(agent_router,prefix="/api/v1/agent",tags=["AI Agent"])

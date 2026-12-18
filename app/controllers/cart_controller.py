@@ -351,7 +351,7 @@ async def update_cart_item_controller(
         "_id": item["productId"]
     })
 
-    if not product or not product.get("isPublish", False):
+    if not product or not product.get("isPublished", False):
         raise HTTPException(
             status_code=400,
             detail="Product is no longer available"

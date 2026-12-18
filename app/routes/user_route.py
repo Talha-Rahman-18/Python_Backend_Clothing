@@ -48,9 +48,8 @@ async def update_my_profile(
     )
 
 
-# --------------------------------
 # GET ALL USERS (ADMIN ONLY)
-# --------------------------------
+
 @router.get("/")
 async def get_users(
     page: int = Query(default=1, ge=1),

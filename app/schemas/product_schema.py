@@ -79,9 +79,11 @@ class ProductResponse(BaseModel):
 
 
 class ProductListQuery(BaseModel):
+
     page: int = Field(default=1, ge=1)
     limit: int = Field(default=10, ge=1, le=100)
 
+    pName: str | None = Field(default=None, max_length=200)
     category: str | None = None
     subCategory: str | None = Field(default=None, alias="subCategory")
     gender: str | None = None
@@ -90,6 +92,8 @@ class ProductListQuery(BaseModel):
     min_price: float | None = Field(default=None, ge=0)
     max_price: float | None = Field(default=None, ge=0)
 
+    isPublished: bool | None = None
+    
     sort_by: Literal["pName", "price", "stock"] = "pName"
     sort_order: Literal["asc", "desc"] = "asc"
 

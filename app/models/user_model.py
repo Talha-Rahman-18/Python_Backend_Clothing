@@ -18,6 +18,11 @@ async def create_indexes():
         unique=True
     )
 
+    await db.conversations.create_index([
+        ("userId", 1),
+        ("updatedAt", -1)
+    ])
+
 class UserModel(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True

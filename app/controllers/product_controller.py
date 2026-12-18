@@ -12,6 +12,7 @@ from app.schemas.product_schema import (
     ProductListResponse,
     ProductUpdate
 )
+import re
 
 
 async def create_product_controller(
@@ -38,6 +39,17 @@ async def get_all_products_controller(
 ) -> ProductListResponse:
     # 1. Build the MongoDB filter
     filters = {}
+
+    filters["isPublished"]=True
+
+    if query.pName:
+        filters["pName"] = {
+        "$regex": re.escape(query.pName.strip()),
+        "$options": "i"
+    }
+
+    if query.isPublished is not None:
+        filters["isPublished"] = query.isPublished
 
     if query.category:
         filters["category"] = query.category
