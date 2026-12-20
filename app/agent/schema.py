@@ -6,7 +6,7 @@ from typing import Any
 class ChatRequest(BaseModel):
     message: str = Field(
         min_length=1,
-        max_length=4000
+        max_length=1000
     )
 
     conversation_id: str | None = None
@@ -19,5 +19,5 @@ class UIResponse(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
-    ui: UIResponse
+    ui: UIResponse | None=None
     conversation_id: str

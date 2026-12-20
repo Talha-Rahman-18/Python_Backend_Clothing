@@ -4,6 +4,8 @@ from google.genai import types
 
 import os
 import json
+import re
+
 
 from dotenv import load_dotenv
 
@@ -497,6 +499,18 @@ def build_ui_response(tool_name: str, tool_result: dict):
 
 
 
+def is_meaningless_message(message: str) -> bool:
+
+    normalized = re.sub(r"\s+", "", message)
+
+    if len(normalized) >= 20:
+        unique_chars = set(normalized)
+
+        if len(unique_chars) <= 2:
+            return True
+
+    return False
+
 # ----------------------
 # ----------------------
 # AI MAIN RESPONSE 
@@ -507,6 +521,12 @@ async def generate_response(
         message: str, user_id: str,
           conversation_id: str
           ) -> dict:
+
+    if is_meaningless_message(message):
+        return {
+        "reply": "Please enter a meaningful shopping-related question.",
+        "ui": None
+    }
 
     # STEP 1: Load the customer's conversation
 

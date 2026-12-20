@@ -5,13 +5,24 @@ from bson import ObjectId
 
 from app.db import db
 
+def generate_conversation_title(message: str) -> str:
+    words = message.strip().split()
 
-async def create_conversation(user_id: str) -> dict:
+    if len(words) > 5:
+        return " ".join(words[:5]) + "..."
+
+    return " ".join(words) or "New conversation"
+
+async def create_conversation(
+    user_id: str,
+    first_message: str
+) -> dict:
+
     now = datetime.now(timezone.utc)
 
     conversation = {
         "userId": ObjectId(user_id),
-        "title": "New conversation",
+        "title": generate_conversation_title(first_message),
         "summary": "",
         "summaryThrough": 0,
         "contents": [],

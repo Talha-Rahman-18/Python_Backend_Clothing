@@ -31,7 +31,10 @@ async def chat(
                 detail="Conversation not found"
             )
     else:
-        conversation = await create_conversation(user_id)
+        conversation = await create_conversation(
+            user_id=user_id,
+            first_message=data.message
+        )
 
     conversation_id = str(conversation["_id"])
 
